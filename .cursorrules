@@ -1,0 +1,5 @@
+This is a Blogger.com clone.
+- Primary color: #ff8000 (Blogger Orange).
+- Style: Clean, minimalist, Google-esque.
+- Tech: Next.js 15, Tailwind CSS, Lucide Icons.
+- Rule: No browser alerts; use custom UI popups.
