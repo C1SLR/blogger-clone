@@ -23,7 +23,7 @@ import {
   Save,
   Send,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -34,10 +34,8 @@ const STATIC_EMAIL = "umar.farooq@example.com";
 
 const MAX_IMAGE_SIZE = 1 * 1024 * 1024;
 
-export default function CreatePostPage() {
+function CreatePostContent({ editId }: { editId: string | null }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const editId = searchParams.get("edit");
 
   const [title, setTitle] = useState("");
   const [editorReady, setEditorReady] = useState(false);
@@ -283,7 +281,7 @@ export default function CreatePostPage() {
 
       {/* Canvas Area */}
       <main className="max-w-4xl mx-auto mt-8 px-4 sm:px-6 relative z-10">
-        <div className="bg-white rounded-3xl shadow-sm border border-zinc-200/60 p-6 sm:p-12 min-h-[700px] mb-20">
+        <div className="bg-white rounded-3xl shadow-sm border border-zinc-200/60 p-6 sm:p-12 min-h-175 mb-20">
           {!isPreview ? (
             <div className="mb-8 border-b border-zinc-100 pb-6">
               <input
@@ -335,6 +333,27 @@ export default function CreatePostPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+function CreatePostSearchParamsWrapper() {
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+
+  return <CreatePostContent editId={editId} />;
+}
+
+export default function CreatePostPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F7F3EE] flex items-center justify-center">
+          <Loader2 className="w-10 h-10 animate-spin text-orange-500" />
+        </div>
+      }
+    >
+      <CreatePostSearchParamsWrapper />
+    </Suspense>
   );
 }
 

@@ -123,7 +123,7 @@ export default function AllPostsPage() {
               />
             ))
           ) : (
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
               {currentPosts.length > 0 ? (
                 currentPosts.map((post, index) => (
                   <motion.article
