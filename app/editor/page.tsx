@@ -3,12 +3,10 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 
-export default function EditorPage() {
+function EditorContent_({ editId }: { editId: string | null }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const editId = searchParams.get("edit"); // Get the ?edit=ID from URL
 
   const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(!!editId); // Only loading if editing
@@ -86,7 +84,7 @@ export default function EditorPage() {
         onChange={(e) => setTitle(e.target.value)}
       />
 
-      <div className="border rounded-lg p-4 min-h-[400px] mb-4">
+      <div className="border rounded-lg p-4 min-h-100 mb-4">
         <EditorContent editor={editor} />
       </div>
 
@@ -97,5 +95,27 @@ export default function EditorPage() {
         {editId ? "Update Post" : "Publish Post"}
       </button>
     </div>
+  );
+}
+
+function EditorSearchParamsWrapper() {
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+
+  return <EditorContent_ editId={editId} />;
+}
+
+export default function EditorPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-10 text-center">
+          <div className="inline-block animate-spin">⏳</div>
+          <p className="mt-4">Loading editor...</p>
+        </div>
+      }
+    >
+      <EditorSearchParamsWrapper />
+    </Suspense>
   );
 }
